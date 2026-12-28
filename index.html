@@ -1,344 +1,77 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>微物所 weii select｜日本連線代購 v3.12</title>
-
-  <!-- iOS 主畫面圖示最佳化設定 -->
-  <link rel="apple-touch-icon" id="appleIcon" href="logo.jpg">
-  <link rel="icon" type="image/jpeg" href="logo.jpg">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="微物所">
-
-  <!-- 載入 Google 思源黑體 -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-
-  <!-- 自動修復 iOS Safari JPG 圖示問題 -->
-  <script>
-    (function() {
-      var img = new Image();
-      img.crossOrigin = 'Anonymous';
-      img.onload = function() {
-        var canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        var pngData = canvas.toDataURL('image/png');
-        
-        var link = document.getElementById('appleIcon');
-        if (link) {
-          link.href = pngData;
-          link.type = 'image/png';
-        }
-      };
-      img.src = 'logo.jpg';
-    })();
-  </script>
-
-  <style>
-    :root {
-      --poke-red: #E53935;
-      --poke-yellow: #FFC107;
-      --poke-yellow-light: #FFF8E1;
-      --poke-blue: #1976D2;
-      --bg-color: #F8F9FA;
-      --card-bg: #FFFFFF;
-      --text-main: #2C3E50;
-      --text-sub: #7F8C8D;
-      --border-color: #ECEFF1;
-
-      --soft-blue: #E3F2FD;
-      --soft-green: #2E7D32;
-    }
-
-    * { 
-      box-sizing: border-box; 
-      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-    }
-    body { background-color: var(--bg-color); margin: 0; padding: 12px; color: var(--text-main); }
-    .container { max-width: 480px; margin: 0 auto; }
-
-    header {
-      background: linear-gradient(135deg, var(--poke-red), #EF5350);
-      color: white;
-      padding: 16px 12px;
-      border-radius: 16px;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(229, 57, 53, 0.15);
-      margin-bottom: 14px;
-      border-bottom: 4px solid var(--poke-yellow);
-      position: relative;
-    }
-    header h1 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.5px; padding-right: 40px; }
-    
-    .logout-btn {
-      position: absolute; right: 10px; top: 12px;
-      background: rgba(255,255,255,0.25); color: white; border: 1px solid white;
-      padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;
-    }
-
-    /* 登入畫面樣式 */
-    .login-card {
-      background: var(--card-bg); border-radius: 16px; padding: 24px;
-      margin-top: 40px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-      border: 1px solid var(--border-color); border-top: 5px solid var(--poke-red);
-    }
-    .login-card h2 {
-      text-align: center; margin-top: 0; margin-bottom: 20px;
-      color: var(--poke-red); font-size: 1.15rem; font-weight: 700;
-      line-height: 1.4; letter-spacing: 0.5px;
-    }
-
-    /* 4 Tab Layout */
-    .tab-group { display: flex; gap: 4px; margin-bottom: 14px; }
-    .tab-btn {
-      flex: 1; padding: 10px 2px; background: var(--card-bg);
-      border: 1px solid var(--border-color); border-radius: 8px;
-      font-size: 0.82rem; font-weight: bold; color: var(--text-sub);
-      cursor: pointer; text-align: center;
-    }
-    .tab-btn.active {
-      background: var(--poke-red); color: white; border-color: var(--poke-red);
-      box-shadow: 0 2px 6px rgba(229, 57, 53, 0.2);
-    }
-
-    /* 卡片樣式 */
-    .card {
-      background: var(--card-bg); border-radius: 16px; padding: 16px;
-      margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-      border: 1px solid var(--border-color);
-    }
-    .card h2 { font-size: 1.05rem; margin-top: 0; margin-bottom: 12px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; }
-
-    /* 表單元件 */
-    .form-group { margin-bottom: 10px; display: flex; flex-direction: column; min-width: 0; }
-    .form-group label { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 4px; font-weight: bold; }
-    .form-group input, .form-group select {
-      padding: 10px; border: 1.5px solid var(--border-color);
-      border-radius: 8px; font-size: 0.9rem; outline: none; background-color: #FAFAFA;
-      width: 100%; -webkit-appearance: none;
-    }
-    .form-group input[type="date"] {
-      padding: 8px 10px;
-      min-height: 42px;
-    }
-    .form-group input:focus, .form-group select:focus {
-      border-color: var(--poke-blue); background-color: #FFFFFF;
-    }
-    
-    .date-row { display: grid; grid-template-columns: 1.8fr 1fr; gap: 8px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .price-qty-row { display: grid; grid-template-columns: 1fr 1.2fr 0.8fr; gap: 6px; }
-
-    /* 快捷標籤 */
-    .quick-buyer-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .tag-btn {
-      background: var(--poke-yellow-light); color: #B78103;
-      border: 1px solid #FFE082; border-radius: 8px; padding: 3px 8px;
-      font-size: 0.78rem; font-weight: bold; cursor: pointer;
-    }
-
-    .cost-setting-box {
-      background: #F0F4F8; padding: 12px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #D9E2EC;
-    }
-
-    .price-box {
-      background: var(--poke-yellow-light); border: 1.5px dashed #FFD54F;
-      padding: 10px; border-radius: 10px; margin-bottom: 12px;
-    }
-    .price-main { text-align: center; color: #C62828; font-size: 1.1rem; margin-bottom: 6px; }
-    .profit-detail {
-      display: flex; justify-content: space-around; font-size: 0.82rem;
-      border-top: 1px dashed #FFE082; padding-top: 6px; color: #555;
-    }
-    .profit-detail span strong { color: var(--soft-green); }
-
-    .btn-main {
-      width: 100%; padding: 12px; background: var(--poke-red); color: white;
-      border: none; border-radius: 10px; font-size: 0.95rem; font-weight: bold;
-      cursor: pointer; box-shadow: 0 3px 8px rgba(229, 57, 53, 0.2);
-    }
-    .btn-main:disabled { background: #CFD8DC; box-shadow: none; }
-
-    /* 精簡明細卡片 */
-    .product-item {
-      background: #FAFAFA; border: 1px solid var(--border-color); padding: 10px 12px;
-      border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .item-left { display: flex; flex-direction: column; gap: 3px; max-width: 68%; }
-    
-    .item-row-1 { display: flex; align-items: center; gap: 6px; }
-    .buyer-badge { background: var(--soft-blue); color: var(--poke-blue); font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; font-weight: bold; flex-shrink: 0; }
-    .item-title { font-size: 0.92rem; font-weight: bold; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .item-row-2 { font-size: 0.78rem; color: var(--text-sub); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .item-row-2 span { color: #B0BEC5; }
-
-    .item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-    .twd-price { color: var(--poke-red); font-weight: bold; font-size: 1rem; }
-    .profit-badge { font-size: 0.72rem; color: var(--soft-green); font-weight: bold; }
-    
-    .action-btns { margin-top: 2px; display: flex; gap: 4px; }
-    .btn-edit { background: #ECEFF1; color: #546E7A; border: none; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; cursor: pointer; }
-    .btn-delete { background: #FFEBEE; color: #C62828; border: none; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; cursor: pointer; }
-
-    /* 網頁上呈現：對帳卡片樣式（總計與底下小計、細項金額對齊同一條垂直線） */
-    .buyer-summary-wrapper { margin-bottom: 12px; }
-    .buyer-summary-card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      padding: 14px;
-      position: relative;
-    }
-
-    /* 總計列：加上左右內距，讓「總計金額」跟底下的「小計金額」右邊緣完全對齊 */
-    .buyer-header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 2px dashed #FFE082 !important;
-      padding: 0 12px 8px 12px; margin-bottom: 12px;
-      background: #FFFFFF !important;
-    }
-    .buyer-name { font-size: 1rem; font-weight: bold; color: var(--text-main); }
-    .buyer-total { font-size: 1.1rem; font-weight: bold; color: var(--poke-red); text-align: right; }
-
-    .category-block {
-      background: #FAFAFA;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      border-left: 3.5px solid #B0BEC5;
-    }
-    .category-block.cat-merch { border-left-color: #90CAF9; }
-    .category-block.cat-gachapon { border-left-color: #A5D6A7; }
-    .category-block.cat-ichiban { border-left-color: #FFCC80; }
-
-    /* 分類標題與小計：簡單左右對齊 */
-    .category-title { 
-      font-size: 0.95rem; 
-      font-weight: bold; 
-      color: var(--text-sub); 
-      margin-bottom: 6px; 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center;
-    }
-    
-    /* 細項商品：簡單左右對齊，金額靠右 */
-    .category-item { 
-      font-size: 0.82rem; 
-      color: var(--text-main); 
-      display: flex; 
-      justify-content: space-between; 
-      align-items: center;
-      margin-bottom: 4px; 
-    }
-    .category-item span {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 65%;
-    }
-    .category-item strong {
-      font-weight: 600;
-      color: var(--text-main);
-      text-align: right;
-    }
-
-    .action-btn-group { margin-top: 10px; }
-    .btn-image {
-      width: 100%; background: var(--poke-red); color: white; border: none;
-      padding: 8px; border-radius: 8px; font-size: 0.85rem; font-weight: bold;
-      cursor: pointer;
-    }
-
-    /* 統計區 */
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .stat-box { background: #FAFAFA; border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; text-align: center; }
-    .stat-box .title { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 4px; }
-    .stat-box .number { font-size: 1.15rem; font-weight: bold; }
-    .stat-box.highlight { background: #E8F5E9; border-color: #A5D6A7; }
-    .stat-box.highlight .number { color: var(--soft-green); }
-
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-
-    /* Modal 彈出視窗樣式 */
-    .modal-overlay {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.6);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 1000; padding: 12px;
-    }
-    .modal-container {
-      background: var(--card-bg);
-      border-radius: 16px;
-      width: 100%; max-width: 460px;
-      max-height: 90vh; overflow-y: auto;
-      padding: 18px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-    }
-    .modal-header {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 8px; margin-bottom: 12px;
-    }
-    .modal-header h3 { margin: 0; font-size: 1.1rem; color: var(--poke-red); }
-    .close-modal-btn {
-      background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-sub);
-    }
-
-    /* 手機長按儲存圖片 Modal */
-    .img-preview-box { text-align: center; }
-    .img-preview-box img {
-      width: 100%; height: auto; border: 1px solid #DDD; border-radius: 8px; margin-bottom: 10px; min-height: 120px; background: #F5F5F5;
-    }
-    .img-preview-tip {
-      font-size: 0.85rem; color: var(--poke-red); font-weight: bold; margin-bottom: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf8f4">
+<meta name="description" content="微物所 weii select 代購管理帳本">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="微物所">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>微物所 weii select｜代購管理</title>
+<link rel="icon" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
-
-<div class="container">
-  <!-- 品牌登入卡片 -->
-  <div id="loginView" class="login-card">
-    <h2>✨ 微物所 weii select｜日本連線代購</h2>
-    <div class="form-group">
-      <label>管理員帳號 (Email)</label>
-      <input type="email" id="loginEmail" placeholder="admin@example.com">
+<section class="auth-screen" id="loginView">
+  <div class="auth-content">
+    <div class="auth-brand">
+      <div class="logo auth-logo"><img src="logo.jpg" alt="" onerror="this.hidden=true"><span>微</span></div>
+      <h1>微物所 weii select</h1>
+      <p>JAPAN SELECT · 日本連線代購</p>
     </div>
-    <div class="form-group">
-      <label>密碼</label>
-      <input type="password" id="loginPassword" placeholder="••••••••">
+    <div class="auth-card">
+      <div class="auth-heading"><h2 id="authTitle">歡迎回來</h2><p id="authDesc">登入你們的共用代購帳本</p></div>
+      <form id="loginForm">
+        <label>電子郵件<input type="email" id="loginEmail" placeholder="輸入管理員電子郵件" autocomplete="username" required></label>
+        <label>密碼<input type="password" id="loginPassword" placeholder="輸入密碼" autocomplete="current-password" required></label>
+        <div class="auth-forgot"><button type="button" id="forgotBtn" class="link-btn">忘記密碼？</button></div>
+        <p class="auth-message" id="loginMessage" role="status"></p>
+        <button class="btn-main" id="loginBtn" type="submit" disabled>登入管理後台</button>
+      </form>
+      <form id="resetForm" hidden>
+        <label>帳號電子郵件<input type="email" id="resetEmail" placeholder="輸入帳號電子郵件" autocomplete="email" required></label>
+        <p class="auth-message" id="resetMessage" role="status"></p>
+        <button class="btn-main" id="resetBtn" type="submit">寄送密碼重設郵件</button>
+        <button class="link-btn back-btn" id="backToLogin" type="button">返回登入</button>
+      </form>
     </div>
-    <button class="btn-main" onclick="handleLogin()" style="margin-top: 10px;">🔑 登入管理後台</button>
+    <p class="auth-footer">僅供微物所團隊成員使用 · 登入後同步資料</p>
   </div>
+</section>
 
-  <!-- 主控制台 -->
-  <div id="appView" style="display: none;">
-    <header>
-      <h1>✨ 微物所 weii select ｜ 10/4-10/10日本連線</h1>
-      <button class="logout-btn" onclick="handleLogout()">登出</button>
-    </header>
-
-    <!-- 4 大分頁選單 -->
-    <div class="tab-group">
-      <button class="tab-btn active" onclick="switchTab('tab-entry')">📝 採購登記</button>
-      <button class="tab-btn" onclick="switchTab('tab-list')">📋 採購明細</button>
-      <button class="tab-btn" onclick="switchTab('tab-summary')">📊 買家對帳</button>
-      <button class="tab-btn" onclick="switchTab('tab-profit')">📈 成本拆帳</button>
-    </div>
-
+<div id="appView" class="app" hidden inert>
+<aside class="sidebar">
+  <a href="#home" class="brand" data-tab="tab-home"><div class="logo"><img src="logo.jpg" alt="" onerror="this.hidden=true"><span>微</span></div><div><strong>微物所</strong><small>WEII SELECT</small></div></a>
+  <div class="nav-label">代購管理</div>
+  <nav class="side-nav" id="sideNav" aria-label="主選單"></nav>
+  <div class="sidebar-bottom"><div class="sync-mini"><span class="sync-dot" id="syncDot"></span><div><strong id="sideStatus">資料連線中</strong><small id="sideSubstatus">Firebase 共用帳本</small></div></div><div class="account-label" id="sideEmail"></div></div>
+</aside>
+<main class="main">
+  <header class="topbar"><a href="#home" class="mobile-brand" data-tab="tab-home"><div class="logo"><img src="logo.jpg" alt="" onerror="this.hidden=true"><span>微</span></div><div><strong>微物所</strong><small>WEII SELECT</small></div></a><div class="desktop-context">代購管理 / <b id="breadcrumb">首頁</b></div><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與帳號"><span data-icon="settings"></span></button></header>
+  <div class="content">
+    <div class="data-warning" id="dataWarning" role="alert" hidden></div>
+    <section id="tab-home" class="tab-content active">
+      <div class="page-head"><div><h1>總覽</h1><p>查看微物所的採購、收支及買家紀錄。</p></div><button class="btn primary" data-tab="tab-entry"><span data-icon="plus"></span> 新增採購</button></div>
+      <div class="hero"><div><div class="hero-label">WEII SELECT</div><strong id="activityTitle">10/4-10/10 日本連線</strong><p>所有成員共用同一份即時帳本</p></div><span class="hero-symbol" data-icon="shopping"></span></div>
+      <div class="overview-heading"><h2>累計代購統計</h2><button class="link-btn" data-tab="tab-profit">查看成本拆帳 <span data-icon="chevron"></span></button></div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-top">營業額<span class="metric-icon" data-icon="wallet"></span></div><div class="metric-val" id="homeRevenue">—</div><small>買家商品總額</small></div>
+        <div class="metric"><div class="metric-top">採購成本<span class="metric-icon" data-icon="shopping"></span></div><div class="metric-val" id="homeCost">—</div><small>含原有刷卡手續費</small></div>
+        <div class="metric"><div class="metric-top">淨利潤<span class="metric-icon" data-icon="trend"></span></div><div class="metric-val positive" id="homeProfit">—</div><small id="homeMargin">毛利率 —</small></div>
+      </div>
+      <div class="dashboard-grid">
+        <section class="card"><div class="panel-head"><div><h2>各分類營業額</h2><p>依原有計價分類統計</p></div></div><div id="homeCategories" class="category-bars">載入中…</div></section>
+        <section class="card"><div class="panel-head"><div><h2>採購概況</h2><p>全部期間</p></div></div><div class="mini-stat"><span>採購筆數</span><strong id="homeCount">—</strong></div><div class="mini-stat"><span>買家人數</span><strong id="homeBuyers">—</strong></div><div class="mini-stat"><span>商品總數量</span><strong id="homeQty">—</strong></div></section>
+      </div>
+      <div class="overview-heading"><h2>最近採購</h2><button class="link-btn" data-tab="tab-list">查看全部 <span data-icon="chevron"></span></button></div><div id="homeRecent">載入中…</div>
+    </section>
     <!-- 分頁一：採購登記 -->
-    <div id="tab-entry" class="tab-content active">
-      <div class="card">
-        <h2>⚡ 新增代購商品</h2>
+    <div id="tab-entry" class="tab-content">
+      <div class="page-head"><div><h1>採購登記</h1><p>新增代購商品並自動計算售價與成本。</p></div></div><div class="card entry-card">
+        <h2>商品與採購資訊</h2>
         
         <div class="date-row">
           <div class="form-group">
@@ -347,10 +80,7 @@
           </div>
           <div class="form-group">
             <label>代墊人</label>
-            <select id="payer">
-              <option value="一修">一修</option>
-              <option value="大緯">大緯</option>
-            </select>
+            <input id="payer" list="payerOptions" value="一修" placeholder="選擇或輸入代墊人" autocomplete="off" maxlength="60">
           </div>
         </div>
 
@@ -430,74 +160,50 @@
           </div>
         </div>
 
-        <button class="btn-main" id="submitBtn" onclick="submitProduct()">⚡ 確認儲存紀錄</button>
+        <button class="btn-main" id="submitBtn" onclick="submitProduct()">儲存採購紀錄</button>
       </div>
     </div>
 
-    <!-- 分頁二：採購明細 -->
-    <div id="tab-list" class="tab-content">
-      <div class="card">
-        <h2>
-          <span>📋 即時採購明細</span>
-          <select id="dateFilter" onchange="renderProductList()" style="width: 140px; font-size: 0.8rem; padding: 4px 6px;">
-            <option value="all">📅 全部日期</option>
-          </select>
-        </h2>
-        <div id="productList">載入中...</div>
+
+    <section id="tab-list" class="tab-content">
+      <div class="page-head"><div><h1>採購明細</h1><p>查看、篩選及管理所有採購紀錄。</p></div><button class="btn primary" data-tab="tab-entry"><span data-icon="plus"></span> 新增採購</button></div>
+      <div class="card filters"><div class="form-group"><label for="listSearch">搜尋買家／商品</label><input id="listSearch" type="search" placeholder="輸入關鍵字"></div><div class="form-group"><label for="dateFilter">購買日期</label><select id="dateFilter"><option value="all">全部日期</option></select></div></div>
+      <div id="productList" class="record-list">載入中…</div>
+    </section>
+    <section id="tab-summary" class="tab-content">
+      <div class="page-head"><div><h1>買家對帳</h1><p>按買家及商品分類彙總，快速產生對帳圖片。</p></div></div>
+      <div class="card filters"><div class="form-group"><label for="buyerSearch">搜尋買家</label><input id="buyerSearch" type="search" placeholder="輸入買家姓名或帳號"></div></div><div id="buyerSummaryList" class="buyer-list">載入中…</div>
+    </section>
+    <section id="tab-profit" class="tab-content">
+      <div class="page-head"><div><h1>成本拆帳</h1><p>計算營業額、採購成本與各代墊人的總額。</p></div></div>
+      <div class="metrics profit-metrics">
+        <div class="metric"><div class="metric-top">總代購營業額<span class="metric-icon" data-icon="wallet"></span></div><div class="metric-val" id="statTotalRevenue">—</div></div>
+        <div class="metric"><div class="metric-top">總採購成本<span class="metric-icon" data-icon="shopping"></span></div><div class="metric-val" id="statTotalCost">—</div></div>
+        <div class="metric"><div class="metric-top">淨利潤<span class="metric-icon" data-icon="trend"></span></div><div class="metric-val positive" id="statTotalProfit">—</div></div>
       </div>
-    </div>
-
-    <!-- 分頁三：買家對帳 -->
-    <div id="tab-summary" class="tab-content">
-      <div class="card">
-        <h2>📊 買家消費分類對帳</h2>
-        <div id="buyerSummaryList">載入中...</div>
+      <div class="dashboard-grid">
+        <div class="card"><h2>各代墊人成本</h2><div id="payerTotals">載入中…</div></div>
+        <div class="card"><h2>整體統計</h2><div class="mini-stat"><span>總採購筆數</span><strong id="statTotalCount">—</strong></div><div class="mini-stat"><span>平均毛利率</span><strong id="statMargin">—</strong></div></div>
       </div>
-    </div>
-
-    <!-- 分頁四：統計與拆帳 -->
-    <div id="tab-profit" class="tab-content">
-      <div class="card">
-        <h2>📈 整體代購與拆帳統計</h2>
-        <div class="stat-grid">
-          <div class="stat-box">
-            <div class="title">總採購筆數</div>
-            <div class="number" id="statTotalCount">0 筆</div>
-          </div>
-          <div class="stat-box">
-            <div class="title">總代購營業額</div>
-            <div class="number" id="statTotalRevenue" style="color: var(--poke-red);">NT$ 0</div>
-          </div>
-          <div class="stat-box">
-            <div class="title">總採購成本</div>
-            <div class="number" id="statTotalCost" style="color: var(--poke-blue);">NT$ 0</div>
-          </div>
-          <div class="stat-box highlight">
-            <div class="title">淨利潤 (獲利)</div>
-            <div class="number" id="statTotalProfit">NT$ 0</div>
-          </div>
-        </div>
-
-        <div class="stat-grid" style="margin-top: 10px;">
-          <div class="stat-box">
-            <div class="title">一修 總代墊金額</div>
-            <div class="number" id="statPayerXiu" style="color: #6A1B9A;">NT$ 0</div>
-          </div>
-          <div class="stat-box">
-            <div class="title">大緯 總代墊金額</div>
-            <div class="number" id="statPayerWei" style="color: #6A1B9A;">NT$ 0</div>
-          </div>
-        </div>
-
-        <div class="stat-box" style="margin-top: 10px;">
-          <div class="title">平均毛利率</div>
-          <div class="number" id="statMargin">0 %</div>
-        </div>
-      </div>
-    </div>
+    </section>
   </div>
+  <footer class="footer">WEII SELECT · 微物所管理帳本</footer>
+</main>
+<nav class="mobile-nav" id="mobileNav" aria-label="手機選單"></nav>
+<button class="floating-add" data-tab="tab-entry" aria-label="新增採購"><span data-icon="plus"></span></button>
 </div>
-
+<datalist id="payerOptions"><option value="一修"></option><option value="大緯"></option></datalist>
+<dialog id="settingsDialog" class="settings-dialog">
+  <div class="modal-header"><h3>設定與帳號</h3><button class="close-modal-btn" id="closeSettings" aria-label="關閉">✕</button></div>
+  <div class="settings-body">
+    <div class="account-card"><div class="account-avatar" data-icon="user"></div><div><small>目前登入帳號</small><strong id="accountEmail"></strong><small>共用代購帳本</small></div></div>
+    <div class="form-group"><label for="activityInput">連線活動名稱（此裝置）</label><input id="activityInput" maxlength="32" placeholder="例：10/4-10/10 日本連線"></div>
+    <button class="btn primary wide" id="saveActivity">儲存顯示名稱</button>
+    <div class="settings-line"><div><strong>下載資料備份</strong><small>匯出目前同步的所有採購紀錄（JSON）</small></div><button class="btn secondary" id="exportBackup" disabled>下載</button></div>
+    <button class="btn secondary wide" id="logoutBtn">登出帳號</button>
+  </div>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
 <!-- 修改彈出視窗 (Modal) -->
 <div id="editModal" class="modal-overlay" style="display: none;">
   <div class="modal-container">
@@ -513,10 +219,7 @@
       </div>
       <div class="form-group">
         <label>代墊人</label>
-        <select id="m_payer">
-          <option value="一修">一修</option>
-          <option value="大緯">大緯</option>
-        </select>
+        <input id="m_payer" list="payerOptions" value="一修" placeholder="選擇或輸入代墊人" autocomplete="off" maxlength="60">
       </div>
     </div>
 
@@ -594,7 +297,7 @@
       </div>
     </div>
 
-    <button class="btn-main" onclick="saveModalEdit()">💾 更新資料</button>
+    <button class="btn-main" id="editSaveBtn" onclick="saveModalEdit()">💾 更新資料</button>
   </div>
 </div>
 
@@ -613,661 +316,6 @@
   </div>
 </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } 
-    from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-  import { getDatabase, ref, push, onValue, remove, update } 
-    from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBgm9M8aCSJH8iOf1_X-ZKSX4k9iiSyX1U",
-    authDomain: "weiiselect.firebaseapp.com",
-    databaseURL: "https://weiiselect-default-rtdb.firebaseio.com",
-    projectId: "weiiselect",
-    storageBucket: "weiiselect.firebasestorage.app",
-    messagingSenderId: "379762570674",
-    appId: "1:379762570674:web:2d45f355e153381ff060ab",
-    measurementId: "G-MTYYGM67Y9"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getDatabase(app);
-  const productsRef = ref(db, 'products');
-
-  let currentProducts = [];
-  let editingKey = null;
-
-  function formatMoney(num) {
-    if (num === null || num === undefined || isNaN(num)) return '0';
-    return Number(num).toLocaleString('en-US');
-  }
-
-  const gachaponTable = {
-    100: 40, 200: 70, 300: 100, 400: 130, 500: 160,
-    600: 200, 700: 220, 800: 250, 1000: 300, 2000: 580
-  };
-
-  const typeMap = {
-    merch: { name: '商品', icon: '🛍️', catClass: 'cat-merch', color: '#90CAF9' },
-    custom: { name: '商品', icon: '🌸', catClass: 'cat-merch', color: '#90CAF9' },
-    gachapon: { name: '扭蛋', icon: '🎰', catClass: 'cat-gachapon', color: '#A5D6A7' },
-    ichiban: { name: '一番賞', icon: '🎟️', catClass: 'cat-ichiban', color: '#FFCC80' }
-  };
-
-  document.getElementById('purchaseDate').value = new Date().toISOString().split('T')[0];
-
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      document.getElementById('loginView').style.display = 'none';
-      document.getElementById('appView').style.display = 'block';
-      loadDatabaseData();
-    } else {
-      document.getElementById('loginView').style.display = 'block';
-      document.getElementById('appView').style.display = 'none';
-    }
-  });
-
-  window.handleLogin = async function() {
-    const email = document.getElementById('loginEmail').value.trim();
-    const pass = document.getElementById('loginPassword').value;
-    try {
-      await signInWithEmailAndPassword(auth, email, pass);
-    } catch (e) {
-      alert('登入失敗，請確認帳號密碼！');
-    }
-  };
-
-  window.handleLogout = function() {
-    if (confirm('確定要登出嗎？')) signOut(auth);
-  };
-
-  window.switchTab = function(tabId) {
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-    const btns = document.querySelectorAll('.tab-btn');
-    if (tabId === 'tab-entry') btns[0].classList.add('active');
-    if (tabId === 'tab-list') btns[1].classList.add('active');
-    if (tabId === 'tab-summary') btns[2].classList.add('active');
-    if (tabId === 'tab-profit') btns[3].classList.add('active');
-    document.getElementById(tabId).classList.add('active');
-  };
-
-  window.setBuyer = function(name) { document.getElementById('buyer').value = name; };
-
-  window.onTypeChange = function(prefix = '') {
-    const type = document.getElementById(prefix + 'type').value;
-    document.getElementById(prefix + 'customPriceGroup').style.display = (type === 'custom') ? 'block' : 'none';
-
-    if (type === 'gachapon') {
-      document.getElementById(prefix + 'payMethod').value = 'cash';
-      onPayMethodChange(prefix);
-    }
-    calcPrice(prefix);
-  };
-
-  window.onPayMethodChange = function(prefix = '') {
-    const method = document.getElementById(prefix + 'payMethod').value;
-    document.getElementById(prefix + 'cardInputBlock').style.display = (method === 'card') ? 'block' : 'none';
-    document.getElementById(prefix + 'cashInputBlock').style.display = (method === 'cash') ? 'block' : 'none';
-    calcPrice(prefix);
-  };
-
-  window.calcPrice = function(prefix = '') {
-    const type = document.getElementById(prefix + 'type').value;
-    const singleJpy = Number(document.getElementById(prefix + 'priceJpy').value) || 0;
-    const qty = Math.max(1, Number(document.getElementById(prefix + 'qty').value) || 1);
-    const extraFee = Number(document.getElementById(prefix + 'extraFee').value) || 0;
-    const payMethod = document.getElementById(prefix + 'payMethod').value;
-
-    const totalJpy = singleJpy * qty;
-
-    let baseSingleTwd = 0;
-    if (type === 'gachapon') {
-      baseSingleTwd = gachaponTable[singleJpy] || Math.ceil(singleJpy * 0.27);
-    } else if (type === 'custom') {
-      baseSingleTwd = Number(document.getElementById(prefix + 'customTwd').value) || 0;
-    } else {
-      baseSingleTwd = Math.ceil(singleJpy * 0.27);
-    }
-
-    const twd = (baseSingleTwd * qty) + extraFee;
-
-    let costTwd = 0;
-    if (payMethod === 'card') {
-      const cardInput = document.getElementById(prefix + 'cardTwdInput');
-      const rawCardTwd = Number(cardInput.value) || 0;
-      costTwd = rawCardTwd > 0 ? Math.ceil(rawCardTwd * 1.015) : 0;
-    } else {
-      costTwd = Math.ceil(totalJpy * 0.2);
-    }
-
-    const profitTwd = twd - costTwd;
-
-    document.getElementById(prefix + 'priceTwd').innerText = `NT$ ${formatMoney(twd)}`;
-    document.getElementById(prefix + 'costTwd').innerText = `NT$ ${formatMoney(costTwd)}`;
-    document.getElementById(prefix + 'profitTwd').innerText = `NT$ ${formatMoney(profitTwd)}`;
-
-    return { twd, costTwd, profitTwd, extraFee, qty, singleJpy, baseSingleTwd };
-  };
-
-  window.submitProduct = async function() {
-    const purchaseDate = document.getElementById('purchaseDate').value;
-    const payer = document.getElementById('payer').value;
-    const buyer = document.getElementById('buyer').value.trim();
-    const title = document.getElementById('title').value.trim();
-    const priceJpy = Number(document.getElementById('priceJpy').value) || 0;
-    const qty = Math.max(1, Number(document.getElementById('qty').value) || 1);
-    const type = document.getElementById('type').value;
-    const payMethod = document.getElementById('payMethod').value;
-    const cardTwdInput = document.getElementById('cardTwdInput').value;
-    const customTwd = document.getElementById('customTwd').value;
-    const { twd, costTwd, profitTwd, extraFee, baseSingleTwd } = window.calcPrice('');
-
-    if (!buyer || !title) {
-      alert('請填寫「購買人」與「商品名稱」！');
-      return;
-    }
-
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true;
-
-    try {
-      await push(productsRef, {
-        purchaseDate, payer, buyer, title, type, priceJpy, qty, payMethod, extraFee,
-        cardTwdInput, customTwd, baseSingleTwd,
-        priceTwd: twd, costTwd: costTwd, profitTwd: profitTwd,
-        createdAt: Date.now()
-      });
-
-      document.getElementById('title').value = '';
-      document.getElementById('priceJpy').value = '';
-      document.getElementById('qty').value = '1';
-      document.getElementById('customTwd').value = '';
-      document.getElementById('extraFee').value = '';
-      document.getElementById('cardTwdInput').value = '';
-      window.calcPrice('');
-      alert('紀錄新增成功！');
-    } catch (e) {
-      console.error(e);
-      alert('儲存失敗！');
-    } finally {
-      btn.disabled = false;
-    }
-  };
-
-  window.editProductModal = function(key) {
-    const item = currentProducts.find(p => p.key === key);
-    if (!item) return;
-
-    editingKey = key;
-
-    document.getElementById('m_purchaseDate').value = item.purchaseDate || '';
-    document.getElementById('m_payer').value = item.payer || '一修';
-    document.getElementById('m_buyer').value = item.buyer || '';
-    document.getElementById('m_title').value = item.title || '';
-    document.getElementById('m_type').value = item.type || 'merch';
-    document.getElementById('m_priceJpy').value = item.priceJpy || '';
-    document.getElementById('m_qty').value = item.qty || 1;
-    document.getElementById('m_customTwd').value = item.customTwd || '';
-    document.getElementById('m_extraFee').value = item.extraFee || '';
-    document.getElementById('m_payMethod').value = item.payMethod || 'card';
-    document.getElementById('m_cardTwdInput').value = item.cardTwdInput || '';
-
-    onTypeChange('m_');
-    onPayMethodChange('m_');
-    calcPrice('m_');
-
-    document.getElementById('editModal').style.display = 'flex';
-  };
-
-  window.closeEditModal = function() {
-    editingKey = null;
-    document.getElementById('editModal').style.display = 'none';
-  };
-
-  window.closeImgModal = function() {
-    document.getElementById('imgPreviewModal').style.display = 'none';
-  };
-
-  window.saveModalEdit = async function() {
-    if (!editingKey) return;
-
-    const purchaseDate = document.getElementById('m_purchaseDate').value;
-    const payer = document.getElementById('m_payer').value;
-    const buyer = document.getElementById('m_buyer').value.trim();
-    const title = document.getElementById('m_title').value.trim();
-    const priceJpy = Number(document.getElementById('m_priceJpy').value) || 0;
-    const qty = Math.max(1, Number(document.getElementById('m_qty').value) || 1);
-    const type = document.getElementById('m_type').value;
-    const payMethod = document.getElementById('m_payMethod').value;
-    const cardTwdInput = document.getElementById('m_cardTwdInput').value;
-    const customTwd = document.getElementById('m_customTwd').value;
-    const { twd, costTwd, profitTwd, extraFee, baseSingleTwd } = window.calcPrice('m_');
-
-    if (!buyer || !title) {
-      alert('請填寫「購買人」與「商品名稱」！');
-      return;
-    }
-
-    try {
-      await update(ref(db, `products/${editingKey}`), {
-        purchaseDate, payer, buyer, title, type, priceJpy, qty, payMethod, extraFee,
-        cardTwdInput, customTwd, baseSingleTwd,
-        priceTwd: twd, costTwd: costTwd, profitTwd: profitTwd,
-        updatedAt: Date.now()
-      });
-      alert('更新成功！');
-      closeEditModal();
-    } catch (e) {
-      console.error(e);
-      alert('更新失敗！');
-    }
-  };
-
-  window.deleteProduct = function(key) {
-    if (confirm('確定要刪除這筆紀錄嗎？')) {
-      remove(ref(db, `products/${key}`));
-    }
-  };
-
-  function isMobileDevice() {
-    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.innerWidth <= 768);
-  }
-
-  // 🎨 v3.12：圖片對帳單繪製
-  window.downloadCanvasDirect_v3_12 = function(buyerName) {
-    const isMobile = isMobileDevice();
-
-    if (isMobile) {
-      document.getElementById('previewTitle').innerText = `📷 ${buyerName} 的對帳單`;
-      document.getElementById('previewTip').innerText = `⏳ 正在繪製高清圖片，請稍候...`;
-      document.getElementById('previewImg').style.display = 'none';
-      document.getElementById('imgPreviewModal').style.display = 'flex';
-    }
-
-    const buyerItems = currentProducts.filter(p => p.buyer === buyerName);
-    const grouped = { merch: [], gachapon: [], ichiban: [] };
-    let grandTotal = 0;
-
-    buyerItems.forEach(it => {
-      let t = it.type || 'merch';
-      if (t === 'custom') t = 'merch';
-      if (grouped[t]) grouped[t].push(it);
-      grandTotal += (it.priceTwd || 0);
-    });
-
-    const W = 1000;
-    const header_h = 105;
-    const banner_bar_h = 8;
-    const right_margin = 55;
-
-    const buyer_padding_top = 40;
-    const buyer_text_h = 45;
-    const buyer_padding_bottom = 35;
-    const buyer_row_total_h = buyer_padding_top + buyer_text_h + buyer_padding_bottom;
-
-    const dash_y = header_h + banner_bar_h + buyer_row_total_h;
-
-    const card_top_gap = 35;
-    const cat_padding_top = 35;
-    const gap_title_to_item = 25;
-    const item_row_h = 55;
-    const cat_padding_bottom = 35;
-
-    let total_cards_h = 0;
-    const validCatKeys = ['merch', 'gachapon', 'ichiban'].filter(k => grouped[k].length > 0);
-    
-    validCatKeys.forEach((catKey, idx) => {
-      const list = grouped[catKey];
-      const bh = cat_padding_top + 34 + gap_title_to_item + (list.length * item_row_h) + cat_padding_bottom;
-      total_cards_h += bh;
-      if (idx < validCatKeys.length - 1) total_cards_h += 30;
-    });
-
-    const cards_bottom_gap = 35;
-    const footer_padding_top = 40;
-    const footer_text_h = 80;
-    const footer_padding_bottom = 40;
-
-    const H = dash_y + card_top_gap + total_cards_h + cards_bottom_gap + footer_padding_top + footer_text_h + footer_padding_bottom;
-
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-
-    // 1. 背景純白
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, W, H);
-
-    // 2. Header Banner
-    ctx.fillStyle = '#E53935';
-    ctx.fillRect(0, 0, W, header_h);
-    ctx.fillStyle = '#FFC107';
-    ctx.fillRect(0, header_h, W, banner_bar_h);
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 38px "Noto Sans TC", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText('✨ 微物所 weii select ｜ 10/4-10/10日本連線', W / 2, 33);
-
-    // 3. 買家資訊列：🛒
-    const y_buyer = header_h + banner_bar_h + buyer_padding_top;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#1A252C';
-    ctx.font = 'bold 38px "Noto Sans TC", sans-serif';
-    ctx.fillText(`🛒 ${buyerName}`, 45, y_buyer);
-
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#E53935';
-    ctx.font = 'bold 38px "Noto Sans TC", sans-serif';
-    ctx.fillText(`總計 NT$ ${formatMoney(grandTotal)}`, W - right_margin, y_buyer);
-
-    // 4. 粗黃虛線
-    ctx.strokeStyle = '#FFE082';
-    ctx.lineWidth = 5;
-    ctx.setLineDash([16, 10]);
-    ctx.beginPath();
-    ctx.moveTo(45, dash_y);
-    ctx.lineTo(W - 45, dash_y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // 5. 商品卡片
-    let y_card = dash_y + card_top_gap;
-    validCatKeys.forEach(catKey => {
-      const list = grouped[catKey];
-      const tInfo = typeMap[catKey];
-      let catTotal = 0;
-      list.forEach(i => catTotal += (i.priceTwd || 0));
-
-      const blockHeight = cat_padding_top + 34 + gap_title_to_item + (list.length * item_row_h) + cat_padding_bottom;
-
-      ctx.fillStyle = '#FAFAFA';
-      ctx.beginPath();
-      ctx.roundRect(45, y_card, W - 90, blockHeight, 20);
-      ctx.fill();
-
-      ctx.fillStyle = tInfo.color;
-      ctx.beginPath();
-      ctx.roundRect(45, y_card, 12, blockHeight, [20, 0, 0, 20]);
-      ctx.fill();
-
-      let innerY = y_card + cat_padding_top;
-      
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#7F8C8D';
-      ctx.font = 'bold 34px "Noto Sans TC", sans-serif';
-      ctx.fillText(`${tInfo.icon} ${tInfo.name} (${list.length}筆)`, 85, innerY);
-
-      ctx.textAlign = 'right';
-      ctx.fillText(`小計 NT$ ${formatMoney(catTotal)}`, W - right_margin, innerY);
-
-      innerY += 34 + gap_title_to_item;
-
-      list.forEach(item => {
-        const qtyStr = (item.qty && item.qty > 1) ? ` x ${item.qty}` : '';
-        const extraStr = item.extraFee ? ` (含加價$${formatMoney(item.extraFee)})` : '';
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#2C3E50';
-        ctx.font = 'bold 27px "Noto Sans TC", sans-serif';
-        ctx.fillText(`• ${item.title}${qtyStr}${extraStr}`, 100, innerY);
-
-        ctx.textAlign = 'right';
-        ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
-        ctx.fillText(`NT$ ${formatMoney(item.priceTwd)}`, W - right_margin, innerY);
-
-        innerY += item_row_h;
-      });
-
-      y_card += blockHeight + 30;
-    });
-
-    // 6. 頁尾感謝區塊
-    const footer_y = dash_y + card_top_gap + total_cards_h + cards_bottom_gap;
-    ctx.fillStyle = '#FAF9F6';
-    ctx.fillRect(0, footer_y, W, H - footer_y);
-
-    ctx.strokeStyle = '#ECEFF1';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, footer_y);
-    ctx.lineTo(W, footer_y);
-    ctx.stroke();
-
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#78909C';
-    ctx.font = '500 26px "Noto Sans TC", sans-serif';
-    ctx.fillText('🌸 謝謝大家一路陪著「微物所」一起旅行 ✈️', W / 2, footer_y + footer_padding_top);
-    ctx.fillText('這趟旅程也因為有大家，變得更加有意義 💕✨', W / 2, footer_y + footer_padding_top + 40);
-
-    setTimeout(() => {
-      const imgData = canvas.toDataURL('image/png');
-      const fileName = `微物所對帳單_${buyerName}.png`;
-
-      if (isMobile) {
-        const previewImg = document.getElementById('previewImg');
-        previewImg.src = imgData;
-        previewImg.style.display = 'block';
-        document.getElementById('previewTip').innerText = `👇 長按下方圖片即可「儲存照片」或「複製」：`;
-      } else {
-        const a = document.createElement('a');
-        a.href = imgData;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      }
-    }, 100);
-  };
-
-  // 舊函式別名綁定
-  window.downloadCanvasDirect_v3_1 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_2 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_3 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_4 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_5 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_6 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_7 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_8 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_9 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_10 = window.downloadCanvasDirect_v3_12;
-  window.downloadCanvasDirect_v3_11 = window.downloadCanvasDirect_v3_12;
-
-  window.renderProductList = function() {
-    const productList = document.getElementById('productList');
-    const filterDate = document.getElementById('dateFilter').value;
-
-    let filtered = currentProducts;
-    if (filterDate !== 'all') {
-      filtered = currentProducts.filter(item => item.purchaseDate === filterDate);
-    }
-
-    if (filtered.length === 0) {
-      productList.innerHTML = '<p style="color:#888; text-align:center;">此日期無採購紀錄</p>';
-      return;
-    }
-
-    let entryHtml = '';
-    filtered.forEach(item => {
-      const tInfo = typeMap[item.type] || typeMap.merch;
-      const payText = item.payMethod === 'card' ? '刷卡' : '付現';
-      const itemPayer = item.payer || '未知';
-      const qtyStr = (item.qty && item.qty > 1) ? ` x${item.qty}` : '';
-      const totalJpy = (item.priceJpy || 0) * (item.qty || 1);
-
-      entryHtml += `
-        <div class="product-item">
-          <div class="item-left">
-            <div class="item-row-1">
-              <span class="buyer-badge">${item.buyer}</span>
-              <span class="item-title">${item.title}${qtyStr}</span>
-            </div>
-            <div class="item-row-2">
-              ${tInfo.icon} ${tInfo.name} <span>‧</span> ¥${formatMoney(totalJpy)} (${payText} NT$${formatMoney(item.costTwd)}) <span>‧</span> ${itemPayer}
-            </div>
-          </div>
-          <div class="item-right">
-            <div class="twd-price">NT$ ${formatMoney(item.priceTwd)}</div>
-            <span class="profit-badge">賺 NT$${formatMoney(item.profitTwd)}</span>
-            <div class="action-btns">
-              <button class="btn-edit" onclick="editProductModal('${item.key}')">✏ 修改</button>
-              <button class="btn-delete" onclick="deleteProduct('${item.key}')">🗑</button>
-            </div>
-          </div>
-        </div>
-      `;
-    });
-    productList.innerHTML = entryHtml;
-  };
-
-  function loadDatabaseData() {
-    onValue(productsRef, (snapshot) => {
-      const data = snapshot.val();
-      const buyerSummaryList = document.getElementById('buyerSummaryList');
-      const quickBuyerTags = document.getElementById('quickBuyerTags');
-      const dateFilterSelect = document.getElementById('dateFilter');
-
-      if (!data) {
-        document.getElementById('productList').innerHTML = '<p style="color:#888; text-align:center;">目前無採購紀錄</p>';
-        buyerSummaryList.innerHTML = '<p style="color:#888; text-align:center;">尚無買家資料</p>';
-        quickBuyerTags.innerHTML = '';
-        updateStatics([]);
-        return;
-      }
-
-      currentProducts = Object.keys(data).map(key => ({ key, ...data[key] })).reverse();
-
-      const dates = new Set();
-      const buyerSet = new Set();
-
-      currentProducts.forEach(item => {
-        buyerSet.add(item.buyer);
-        if (item.purchaseDate) dates.add(item.purchaseDate);
-      });
-
-      const currentSelectedDate = dateFilterSelect.value;
-      let dateOptions = '<option value="all">📅 全部日期</option>';
-      Array.from(dates).sort().reverse().forEach(d => {
-        dateOptions += `<option value="${d}">${d}</option>`;
-      });
-      dateFilterSelect.innerHTML = dateOptions;
-      if (Array.from(dates).includes(currentSelectedDate)) {
-        dateFilterSelect.value = currentSelectedDate;
-      }
-
-      renderProductList();
-
-      let tagsHtml = '';
-      buyerSet.forEach(name => {
-        tagsHtml += `<button class="tag-btn" type="button" onclick="setBuyer('${name}')">+ ${name}</button>`;
-      });
-      quickBuyerTags.innerHTML = tagsHtml;
-
-      // 分類對帳
-      const buyerMap = {};
-      currentProducts.forEach(item => {
-        if (!buyerMap[item.buyer]) {
-          buyerMap[item.buyer] = { total: 0, categories: { merch: [], gachapon: [], ichiban: [] } };
-        }
-        let catType = item.type || 'merch';
-        if (catType === 'custom') catType = 'merch';
-
-        buyerMap[item.buyer].categories[catType].push(item);
-        buyerMap[item.buyer].total += item.priceTwd;
-      });
-
-      let summaryHtml = '';
-      Object.keys(buyerMap).forEach(buyerName => {
-        const group = buyerMap[buyerName];
-        let blocksHtml = '';
-
-        ['merch', 'gachapon', 'ichiban'].forEach(catKey => {
-          const catItems = group.categories[catKey];
-          if (catItems.length > 0) {
-            const tInfo = typeMap[catKey];
-            let catTotal = 0;
-            let catItemsHtml = '';
-
-            catItems.forEach(it => {
-              catTotal += it.priceTwd;
-              const extraDesc = it.extraFee ? ` (含加價$${formatMoney(it.extraFee)})` : '';
-              const qtyDisplay = (it.qty && it.qty > 1) ? ` x ${it.qty}` : '';
-              catItemsHtml += `
-                <div class="category-item">
-                  <span>• ${it.title}${qtyDisplay}${extraDesc}</span>
-                  <strong>NT$ ${formatMoney(it.priceTwd)}</strong>
-                </div>
-              `;
-            });
-
-            blocksHtml += `
-              <div class="category-block ${tInfo.catClass}">
-                <div class="category-title">
-                  <span>${tInfo.icon} ${tInfo.name} (${catItems.length}筆)</span>
-                  <span>小計 NT$ ${formatMoney(catTotal)}</span>
-                </div>
-                ${catItemsHtml}
-              </div>
-            `;
-          }
-        });
-
-        // 網站端對帳卡片：讓頂部總計金額完美與下方金額對齊同一條垂直線
-        summaryHtml += `
-          <div class="buyer-summary-wrapper">
-            <div class="buyer-summary-card">
-              <div class="buyer-header">
-                <span class="buyer-name">🛒 ${buyerName}</span>
-                <span class="buyer-total">總計 NT$ ${formatMoney(group.total)}</span>
-              </div>
-              ${blocksHtml}
-              <div class="action-btn-group">
-                <button class="btn-image" onclick="downloadCanvasDirect_v3_12('${buyerName}')">
-                  📷 下載對帳圖片
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      });
-      buyerSummaryList.innerHTML = summaryHtml;
-
-      updateStatics(currentProducts);
-    });
-  }
-
-  function updateStatics(items) {
-    let totalRevenue = 0;
-    let totalCost = 0;
-    let costXiu = 0;
-    let costWei = 0;
-
-    items.forEach(it => {
-      const cost = it.costTwd || 0;
-      totalRevenue += it.priceTwd || 0;
-      totalCost += cost;
-
-      if (it.payer === '一修') costXiu += cost;
-      if (it.payer === '大緯') costWei += cost;
-    });
-
-    const totalProfit = totalRevenue - totalCost;
-    const margin = totalRevenue > 0 ? ((totalProfit / totalRevenue) * 100).toFixed(1) : 0;
-
-    document.getElementById('statTotalCount').innerText = `${items.length} 筆`;
-    document.getElementById('statTotalRevenue').innerText = `NT$ ${formatMoney(totalRevenue)}`;
-    document.getElementById('statTotalCost').innerText = `NT$ ${formatMoney(totalCost)}`;
-    document.getElementById('statTotalProfit').innerText = `NT$ ${formatMoney(totalProfit)}`;
-    document.getElementById('statPayerXiu').innerText = `NT$ ${formatMoney(costXiu)}`;
-    document.getElementById('statPayerWei').innerText = `NT$ ${formatMoney(costWei)}`;
-    document.getElementById('statMargin').innerText = `${margin} %`;
-  }
-</script>
-
+<script type="module" src="app.js?v=4" onerror="document.getElementById('loginMessage').textContent='登入系統載入失敗，請確認網路後重新整理。'"></script>
 </body>
 </html>
