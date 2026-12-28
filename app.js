@@ -588,7 +588,7 @@ $('loginForm').onsubmit=async e=>{
 function registrationError(e){
  if(e?.code==='auth/email-already-in-use')return '這個電子郵件已建立過帳號，請直接登入或重設密碼。';
  if(e?.code==='auth/invalid-email')return '請輸入有效的電子郵件。';
- if(e?.code==='auth/weak-password'||e?.code==='auth/password-does-not-meet-requirements')return '密碼不符合安全要求，請使用較長且包含不同字元的密碼。';
+ if(e?.code==='auth/weak-password'||e?.code==='auth/password-does-not-meet-requirements')return '密碼未符合 Firebase 的密碼政策（預設至少 6 個字元）。請依專案設定調整。';
  if(e?.code==='auth/operation-not-allowed'||e?.code==='auth/admin-restricted-operation')return 'Firebase 目前未開放自行註冊，請聯絡管理員。';
  if(e?.code==='auth/too-many-requests')return '嘗試次數過多，請稍後再試。';
  return '無法建立帳號，請確認網路及電子郵件後再試。';
@@ -596,7 +596,6 @@ function registrationError(e){
 $('registerForm').onsubmit=async e=>{
  e.preventDefault();if(isSubmittingRegister||isSubmittingLogin)return;
  const email=$('registerEmail').value.trim(),pw=$('registerPassword').value;
- if(pw.length<8){setText('registerMessage','請使用至少 8 個字元的密碼。');return}
  if(pw!==$('registerConfirm').value){setText('registerMessage','兩次輸入的密碼不一致。');return}
  isSubmittingRegister=true;$('registerBtn').disabled=true;setText('registerMessage','');
  try{
