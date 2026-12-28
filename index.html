@@ -12,7 +12,7 @@
 <link rel="icon" href="logo.jpg">
 <link rel="apple-touch-icon" href="logo.jpg">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=51">
 </head>
 <body>
 <section class="auth-screen" id="loginView">
@@ -23,6 +23,10 @@
       <p>JAPAN SELECT · 日本連線代購</p>
     </div>
     <div class="auth-card">
+      <div class="auth-tabs" role="group" aria-label="登入或註冊">
+        <button type="button" id="loginTab" class="active" aria-pressed="true">登入</button>
+        <button type="button" id="registerTab" aria-pressed="false">註冊</button>
+      </div>
       <div class="auth-heading"><h2 id="authTitle">歡迎回來</h2><p id="authDesc">登入你們的共用代購帳本</p></div>
       <form id="loginForm">
         <label>電子郵件<input type="email" id="loginEmail" placeholder="輸入管理員電子郵件" autocomplete="username" required></label>
@@ -31,6 +35,14 @@
         <p class="auth-message" id="loginMessage" role="status"></p>
         <button class="btn-main" id="loginBtn" type="submit" disabled>登入管理後台</button>
       </form>
+      <form id="registerForm" hidden>
+        <label>電子郵件<input type="email" id="registerEmail" placeholder="輸入可收信的電子郵件" autocomplete="email" required></label>
+        <label>密碼<input type="password" id="registerPassword" placeholder="至少 8 個字元" minlength="8" autocomplete="new-password" required></label>
+        <label>確認密碼<input type="password" id="registerConfirm" placeholder="再輸入一次密碼" minlength="8" autocomplete="new-password" required></label>
+        <div class="registration-note">註冊僅建立個人帳號。須經微物所管理員核准後，才能存取共用代購資料。</div>
+        <p class="auth-message" id="registerMessage" role="status"></p>
+        <button class="btn-main" id="registerBtn" type="submit" disabled>建立帳號</button>
+      </form>
       <form id="resetForm" hidden>
         <label>帳號電子郵件<input type="email" id="resetEmail" placeholder="輸入帳號電子郵件" autocomplete="email" required></label>
         <p class="auth-message" id="resetMessage" role="status"></p>
@@ -38,10 +50,28 @@
         <button class="link-btn back-btn" id="backToLogin" type="button">返回登入</button>
       </form>
     </div>
-    <p class="auth-footer">僅供微物所團隊成員使用 · 登入後同步資料</p>
+    <p class="auth-footer">僅供微物所團隊成員使用 · 需經管理員核准</p>
   </div>
 </section>
 
+<section class="auth-screen" id="approvalView" hidden>
+  <div class="auth-content">
+    <div class="auth-brand">
+      <div class="logo auth-logo"><img src="logo.jpg" alt="" onerror="this.hidden=true"><span>微</span></div>
+      <h1>微物所 weii select</h1>
+      <p>JAPAN SELECT · 日本連線代購</p>
+    </div>
+    <div class="auth-card approval-card">
+      <div class="approval-icon" aria-hidden="true">⌛</div>
+      <div class="auth-heading"><h2 id="approvalTitle">正在確認帳號權限</h2><p id="approvalMessage" aria-live="polite">正在確認此帳號是否已獲管理員核准。</p></div>
+      <div class="approval-info"><small>已登入電子郵件</small><strong id="approvalEmail"></strong></div>
+      <div class="approval-info"><small>帳號 UID（提供給管理員核准）</small><code id="approvalUid"></code><button class="btn secondary wide" type="button" id="copyUid">複製 UID</button><p class="auth-message" id="copyUidMessage" role="status"></p></div>
+      <button class="btn primary wide" type="button" id="retryApproval">重新確認權限</button>
+      <button class="btn secondary wide" type="button" id="approvalLogout">登出／切換帳號</button>
+    </div>
+    <p class="auth-footer">核准前，帳本及匯款資料均不會載入。</p>
+  </div>
+</section>
 <div id="appView" class="app" hidden inert>
 <aside class="sidebar">
   <a href="#home" class="brand" data-tab="tab-home"><div class="logo"><img src="logo.jpg" alt="" onerror="this.hidden=true"><span>微</span></div><div><strong>微物所</strong><small>WEII SELECT</small></div></a>
@@ -51,12 +81,13 @@
 </aside>
 <main class="main">
   <header class="topbar"><a href="#home" class="mobile-brand" data-tab="tab-home"><div class="logo"><img src="logo.jpg" alt="" onerror="this.hidden=true"><span>微</span></div><div><strong>微物所</strong><small>WEII SELECT</small></div></a><div class="desktop-context">代購管理 / <b id="breadcrumb">首頁</b></div><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與帳號"><span data-icon="settings"></span></button></header>
+  <div class="campaign-strip"><div class="campaign-current"><label for="campaignSelect">目前連線活動</label><select id="campaignSelect" aria-label="切換連線活動" disabled><option value="legacy">10/4-10/10 日本連線</option></select></div><button type="button" class="btn secondary" id="manageCampaigns" disabled>活動管理</button></div>
   <div class="content">
     <div class="data-warning" id="dataWarning" role="alert" hidden></div>
     <section id="tab-home" class="tab-content active">
-      <div class="page-head"><div><h1>總覽</h1><p>查看微物所的採購、收支及買家紀錄。</p></div><button class="btn primary" data-tab="tab-entry"><span data-icon="plus"></span> 新增採購</button></div>
-      <div class="hero"><div><div class="hero-label">WEII SELECT</div><strong id="activityTitle">10/4-10/10 日本連線</strong><p>所有成員共用同一份即時帳本</p></div><span class="hero-symbol" data-icon="shopping"></span></div>
-      <div class="overview-heading"><h2>累計代購統計</h2><button class="link-btn" data-tab="tab-profit">查看成本拆帳 <span data-icon="chevron"></span></button></div>
+      <div class="page-head"><div><h1>總覽</h1><p>查看目前連線活動的採購、收支及買家紀錄。</p></div><button class="btn primary" data-tab="tab-entry"><span data-icon="plus"></span> 新增採購</button></div>
+      <div class="hero"><div><div class="hero-label">WEII SELECT</div><strong id="activityTitle">10/4-10/10 日本連線</strong><p><span id="campaignSubtitle">所有成員共用同一份即時帳本</span></p></div><span class="hero-symbol" data-icon="shopping"></span></div>
+      <div class="overview-heading"><h2>本次代購統計</h2><button class="link-btn" data-tab="tab-profit">查看成本拆帳 <span data-icon="chevron"></span></button></div>
       <div class="metrics">
         <div class="metric"><div class="metric-top">營業額<span class="metric-icon" data-icon="wallet"></span></div><div class="metric-val" id="homeRevenue">—</div><small>買家商品總額</small></div>
         <div class="metric"><div class="metric-top">採購成本<span class="metric-icon" data-icon="shopping"></span></div><div class="metric-val" id="homeCost">—</div><small>含原有刷卡手續費</small></div>
@@ -64,7 +95,13 @@
       </div>
       <div class="dashboard-grid">
         <section class="card"><div class="panel-head"><div><h2>各分類營業額</h2><p>依原有計價分類統計</p></div></div><div id="homeCategories" class="category-bars">載入中…</div></section>
-        <section class="card"><div class="panel-head"><div><h2>採購概況</h2><p>全部期間</p></div></div><div class="mini-stat"><span>採購筆數</span><strong id="homeCount">—</strong></div><div class="mini-stat"><span>買家人數</span><strong id="homeBuyers">—</strong></div><div class="mini-stat"><span>商品總數量</span><strong id="homeQty">—</strong></div></section>
+        <section class="card"><div class="panel-head"><div><h2>採購概況</h2><p>本次連線</p></div></div><div class="mini-stat"><span>採購筆數</span><strong id="homeCount">—</strong></div><div class="mini-stat"><span>買家人數</span><strong id="homeBuyers">—</strong></div><div class="mini-stat"><span>商品總數量</span><strong id="homeQty">—</strong></div></section>
+      </div>
+      <div class="overview-heading"><h2>收款概況</h2><button class="link-btn" data-tab="tab-payments">匯款對帳 <span data-icon="chevron"></span></button></div>
+      <div class="metrics payment-metrics">
+        <div class="metric"><div class="metric-top">應收金額</div><div class="metric-val" id="homeReceivable">—</div></div>
+        <div class="metric"><div class="metric-top">已收金額</div><div class="metric-val positive" id="homeReceived">—</div></div>
+        <div class="metric"><div class="metric-top">未收金額</div><div class="metric-val negative" id="homeOutstanding">—</div></div>
       </div>
       <div class="overview-heading"><h2>最近採購</h2><button class="link-btn" data-tab="tab-list">查看全部 <span data-icon="chevron"></span></button></div><div id="homeRecent">載入中…</div>
     </section>
@@ -172,10 +209,22 @@
     </section>
     <section id="tab-summary" class="tab-content">
       <div class="page-head"><div><h1>買家對帳</h1><p>按買家及商品分類彙總，快速產生對帳圖片。</p></div></div>
-      <div class="card filters"><div class="form-group"><label for="buyerSearch">搜尋買家</label><input id="buyerSearch" type="search" placeholder="輸入買家姓名或帳號"></div></div><div id="buyerSummaryList" class="buyer-list">載入中…</div>
+      <div class="bank-notice" id="bankNotice"></div><div class="card filters"><div class="form-group"><label for="buyerSearch">搜尋買家</label><input id="buyerSearch" type="search" placeholder="輸入買家姓名或帳號"></div></div><div id="buyerSummaryList" class="buyer-list">載入中…</div>
+    </section>
+    <section id="tab-payments" class="tab-content">
+      <div class="page-head"><div><h1>匯款對帳</h1><p>依實際入帳資料核對買家款項，支援一次或分次付款。</p></div><button class="btn primary" id="newPaymentBtn" type="button" disabled><span data-icon="plus"></span> 新增收款</button></div>
+      <div class="metrics payment-metrics">
+        <div class="metric"><div class="metric-top">應收金額</div><div class="metric-val" id="payReceivable">—</div></div>
+        <div class="metric"><div class="metric-top">已收金額</div><div class="metric-val positive" id="payReceived">—</div></div>
+        <div class="metric"><div class="metric-top">未收金額</div><div class="metric-val negative" id="payOutstanding">—</div></div>
+      </div>
+      <div class="overpayment-info" id="overpaymentInfo" hidden></div>
+      <div class="card filters payment-filters"><div class="form-group"><label for="paySearch">搜尋買家或末五碼</label><input id="paySearch" type="search" placeholder="輸入關鍵字"></div><div class="form-group"><label for="payFilter">付款狀態</label><select id="payFilter"><option value="all">全部</option><option value="unpaid">未付款</option><option value="partial">部分付款</option><option value="paid">已付清</option><option value="overpaid">溢收</option><option value="noDue">無應收</option></select></div></div>
+      <button class="btn secondary mobile-payment-add" id="mobilePaymentBtn" type="button" disabled>＋ 新增收款</button>
+      <div id="paymentList" class="payment-list">載入中…</div>
     </section>
     <section id="tab-profit" class="tab-content">
-      <div class="page-head"><div><h1>成本拆帳</h1><p>計算營業額、採購成本與各代墊人的總額。</p></div></div>
+      <div class="page-head"><div><h1>成本拆帳</h1><p>統計本次連線的營業額、採購成本與代墊人金額。</p></div></div>
       <div class="metrics profit-metrics">
         <div class="metric"><div class="metric-top">總代購營業額<span class="metric-icon" data-icon="wallet"></span></div><div class="metric-val" id="statTotalRevenue">—</div></div>
         <div class="metric"><div class="metric-top">總採購成本<span class="metric-icon" data-icon="shopping"></span></div><div class="metric-val" id="statTotalCost">—</div></div>
@@ -197,11 +246,43 @@
   <div class="modal-header"><h3>設定與帳號</h3><button class="close-modal-btn" id="closeSettings" aria-label="關閉">✕</button></div>
   <div class="settings-body">
     <div class="account-card"><div class="account-avatar" data-icon="user"></div><div><small>目前登入帳號</small><strong id="accountEmail"></strong><small>共用代購帳本</small></div></div>
-    <div class="form-group"><label for="activityInput">連線活動名稱（此裝置）</label><input id="activityInput" maxlength="32" placeholder="例：10/4-10/10 日本連線"></div>
-    <button class="btn primary wide" id="saveActivity">儲存顯示名稱</button>
-    <div class="settings-line"><div><strong>下載資料備份</strong><small>匯出目前同步的所有採購紀錄（JSON）</small></div><button class="btn secondary" id="exportBackup" disabled>下載</button></div>
+    <button class="btn secondary wide" id="settingsCampaigns">管理連線活動及收款帳號</button>
+    <div class="settings-line"><div><strong>下載資料備份</strong><small>匯出所有活動、採購紀錄與收款紀錄（JSON）</small></div><button class="btn secondary" id="exportBackup" disabled>下載</button></div>
     <button class="btn secondary wide" id="logoutBtn">登出帳號</button>
   </div>
+</dialog>
+<dialog id="campaignDialog" class="settings-dialog campaign-dialog">
+ <div class="modal-header"><h3>連線活動管理</h3><button class="close-modal-btn" id="closeCampaigns" aria-label="關閉">✕</button></div>
+ <div class="campaign-list" id="campaignList"></div>
+ <button class="btn primary wide" id="newCampaign">＋ 建立新連線活動</button>
+</dialog>
+<dialog id="campaignEditDialog" class="settings-dialog campaign-dialog">
+ <div class="modal-header"><h3 id="campaignFormTitle">建立連線活動</h3><button class="close-modal-btn" id="cancelCampaign" aria-label="關閉">✕</button></div>
+ <form id="campaignForm">
+  <div class="form-group"><label for="cName">活動名稱</label><input id="cName" maxlength="60" required placeholder="例如：2027 一月日本連線"></div>
+  <div class="form-row"><div class="form-group"><label for="cStart">開始日期（選填）</label><input id="cStart" type="date"></div><div class="form-group"><label for="cEnd">結束日期（選填）</label><input id="cEnd" type="date"></div></div>
+  <div class="form-row"><div class="form-group"><label for="cContact">聯絡／收款人（選填）</label><input id="cContact" maxlength="40" placeholder="成員名稱"></div><div class="form-group"><label for="cStatus">活動狀態</label><select id="cStatus"><option value="active">進行中</option><option value="closed">已結束</option></select></div></div>
+  <div class="bank-fields"><h2>匯款資訊</h2><p>這組收款帳號會出現在本次活動的買家對帳圖片。僅存於受權限保護的 Firebase 資料庫，不寫入公開網頁原始碼。</p>
+   <div class="form-group" id="copyBankGroup" hidden><label for="cBankSource">沿用其他活動的匯款資訊（選填）</label><select id="cBankSource"><option value="">選擇活動</option></select></div>
+   <div class="form-row"><div class="form-group"><label for="cBankCode">銀行代碼</label><input id="cBankCode" inputmode="numeric" pattern="[0-9]{3}" maxlength="3" placeholder="三位數"></div><div class="form-group"><label for="cBankName">銀行名稱</label><input id="cBankName" maxlength="40" placeholder="銀行名稱"></div></div>
+   <div class="form-group"><label for="cBankAccount">匯款帳號</label><input id="cBankAccount" inputmode="numeric" autocomplete="off" maxlength="40" placeholder="完整收款帳號"></div>
+   <div class="form-group"><label for="cHolder">戶名（選填）</label><input id="cHolder" autocomplete="off" maxlength="40" placeholder="收款帳戶戶名"></div>
+   <div class="form-group"><label for="cNote">匯款提醒（選填）</label><textarea id="cNote" maxlength="100" rows="2" placeholder="匯款後請回覆末五碼及匯款金額。"></textarea></div>
+  </div>
+  <p class="auth-message" id="campaignError" role="status"></p><button class="btn-main" type="submit" id="saveCampaignBtn">儲存活動</button>
+ </form>
+</dialog>
+<dialog id="paymentDialog" class="settings-dialog payment-dialog">
+ <div class="modal-header"><h3 id="paymentTitle">新增收款</h3><button class="close-modal-btn" id="cancelPayment" aria-label="關閉">✕</button></div>
+ <form id="paymentForm">
+  <div class="form-group"><label for="pBuyer">買家</label><input id="pBuyer" list="paymentBuyers" maxlength="120" required autocomplete="off"><datalist id="paymentBuyers"></datalist></div>
+  <div class="payment-due" id="paymentDueText"></div>
+  <div class="form-row"><div class="form-group"><label for="pAmount">實收金額（NT$）</label><input id="pAmount" type="number" inputmode="decimal" min="0.01" step="0.01" max="999999999" required placeholder="輸入實際匯款金額"></div><div class="form-group"><label for="pDate">匯款日期</label><input id="pDate" type="date" required></div></div>
+  <button type="button" class="btn secondary wide fill-due" id="fillPaymentDue">帶入剩餘應收金額</button>
+  <div class="form-group"><label for="pLast5">匯款帳號末五碼（選填）</label><input id="pLast5" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="保留前導 0"></div>
+  <div class="form-group"><label for="pNote">備註（選填）</label><textarea id="pNote" maxlength="200" rows="2" placeholder="例如：追加補款"></textarea></div>
+  <p class="auth-message" id="paymentError" role="status"></p><button class="btn-main" type="submit" id="savePaymentBtn">確認儲存收款</button>
+ </form>
 </dialog>
 <div id="toast" class="toast" role="status"></div>
 <!-- 修改彈出視窗 (Modal) -->
@@ -212,6 +293,7 @@
       <button class="close-modal-btn" onclick="closeEditModal()">✕</button>
     </div>
 
+    <div class="form-group"><label for="m_campaignId">所屬連線活動</label><select id="m_campaignId"></select><small>變更活動不會搬移收款紀錄，請另外核對款項。</small></div>
     <div class="date-row">
       <div class="form-group">
         <label>購買日期</label>
@@ -316,6 +398,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=4" onerror="document.getElementById('loginMessage').textContent='登入系統載入失敗，請確認網路後重新整理。'"></script>
+<script type="module" src="app.js?v=51" onerror="document.getElementById('loginMessage').textContent='登入系統載入失敗，請確認網路後重新整理。'"></script>
 </body>
 </html>

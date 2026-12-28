@@ -1,52 +1,69 @@
-微物所 weii select｜新版更新說明
-=================================
+微物所 weii select｜5.1 帳號註冊與核准版
 
-【資料保留】
-原 Firebase 專案 weiiselect、Realtime Database 的 products 路徑、原紀錄 ID、欄位和原計價公式均保留。
-網頁載入時不會搬移、覆蓋或重算既有紀錄。三位成員登入同一個 Firebase 專案後共用原帳本。
-只有你們主動新增、修改或刪除時才會寫入資料庫。
+【本版功能】
+完整保留 5.0 的活動分帳、買家對帳圖片與銀行匯款資訊、分次收款及成本統計。
+新增電子郵件註冊、登入、忘記密碼、等待管理員核准頁面。
+新註冊帳號登入後會顯示自己的 UID，可複製給微物所管理員。未經核准時，前端不會載入任何採購或匯款資料。
+資料庫安全規則也要同步調整，才能在伺服器端拒絕未核准帳號。
+帳號只以真正可收信的電子郵件註冊，每位成員使用自己的密碼。註冊密碼需至少 8 個字元。
 
-【正式上線前】
-1. GitHub：保留原本的 index.html（可透過 commit history 回復），以及 logo.jpg 等原本檔案。
-2. Firebase Console → Realtime Database → Data：選擇匯出 JSON，保存完整備份。
-3. Firebase Console → Realtime Database → Rules：複製原有規則，保存一份。
-4. 解壓縮此次 ZIP，將 index.html、styles.css、app.js、manifest.json 四個檔案上傳至原本 GitHub Pages 網站根目錄。不要把整個 ZIP 拖入，也不要刪除原有 logo.jpg。
-5. 等待 GitHub Pages 更新後，打開原網址並重新整理。以原有帳號確認歷史資料、採購筆數、統計及對帳是否正確，不必新增測試紀錄。
-6. 如果網頁仍是舊版，請強制重新整理，或刪除舊版手機主畫面捷徑再從 Safari 網頁加入。是否符合所有瀏覽器的 PWA 安裝條件，仍取決於原始 logo.jpg 規格及瀏覽器支援。
+【必須先做 Firebase 設定，再更新網站】
+重要：目前原本規則為根節點 auth != null，因此任何登入此 Firebase 專案的帳號都有讀寫資料權限。
+絕對不要在這個舊規則仍然生效時開放註冊或輸入真實收款帳號。
 
-【三個管理員帳號】
-本版保留原本 Firebase Email/Password 登入機制，支援密碼重設，不開放訪客註冊。帳號與採購資料是分開的。
-- 原有帳號直接登入，不必重辦。
-- 如果目前只有一個帳號，請前往同一個 Firebase 專案 → Authentication → Users → Add user，為另外兩位成員建立各自的真實電子郵件及暫時密碼。請各自用忘記密碼功能設定自己的密碼。
-- 如果原本已有三個帳號，不必重複建立。
-- 三位成員可各自登入，但都讀寫相同 products 路徑，並非個人獨立帳本。
-- 忘記密碼僅適用於可收信的真實電子郵件帳號。
-- 代墊人選單仍保留原本的一修、大緯，也允許手動輸入其他代墊人；帳號不會自動成為代墊人。
+步驟 1：備份
+在 Firebase Console → Realtime Database → Data 由根節點匯出 JSON，並複製目前 Rules 保存備份。
+不要刪除或匯入覆蓋原始資料。
 
-【資料庫權限：重要】
-前端沒有註冊按鈕，不等於資料庫已限制三人。建議由 Firebase 管理員確認既有安全規則，
-確保 products 僅對三個受信任的 Firebase Authentication UID 開放；不能只使用 auth != null，
-因為任何意外建立的其他帳號也可能通過這種規則。
-請先備份規則，並確認現有規則沒有更高層的廣泛 read/write 權限（父層的允許規則無法在子層撤銷）。
-如果此資料庫只使用 products 路徑，可由管理員在 Firebase Rules 編輯器參考下列範例，
-將三個 UID_PLACEHOLDER 替換成 Authentication → Users 列出的實際 UID，再測試與發布。
-如果資料庫還有其他功能或路徑，請勿直接覆蓋規則；需整合到原有規則中。
+步驟 2：保留原有共用帳號的臨時權限
+- 到 Authentication → Users 查詢目前公用帳號的 User UID（不是電子郵件，不是密碼）。
+- 在 Realtime Database → Data 新增根節點子路徑 weiiAccess。
+- 在 weiiAccess 下面新增一個 key，名稱為原公用帳號完整 UID，值設為 Boolean（布林值） true。
+  結構應類似：
+  weiiAccess
+      原公用帳號UID: true
+  注意必須是布林值 true，不是字串 "true"。原本 products 與 weiiManagement 等節點要原樣保留。
+- 如果沒有 weiiAccess 或不確定怎麼建立，可先截圖 Data 頁求助。不要用匯入 JSON 覆蓋資料庫根節點。
 
-{
-  "rules": {
-    "products": {
-      ".read": "auth != null && (auth.uid === 'UID_1_PLACEHOLDER' || auth.uid === 'UID_2_PLACEHOLDER' || auth.uid === 'UID_3_PLACEHOLDER')",
-      ".write": "auth != null && (auth.uid === 'UID_1_PLACEHOLDER' || auth.uid === 'UID_2_PLACEHOLDER' || auth.uid === 'UID_3_PLACEHOLDER')"
-    }
-  }
-}
-這是規則範例，不會被網站自動套用。不要直接使用未替換的範例。若不確定目前的 Firebase 規則，請先保留原規則並確認後再變更。
+步驟 3：發布安全規則
+- 打開本包的 firebase-rules-approval.json，用文字編輯器複製整份內容。
+- 前往 Firebase → Realtime Database → Rules。
+- 在確認現有資料庫只有微物所的 products、weiiManagement 與新增的 weiiAccess 之後，貼上規則並發布。
+- 如果有其他業務資料路徑，先詢問如何整合；不要直接覆蓋既有使用中的權限規則。
+- 規則的根節點預設拒絕，只有 weiiAccess/自己的UID 可供本人讀取，客端都無法寫入核准清單。
+- 只有 weiiAccess/<UID> 是布林值 true 才能讀寫 products 和 weiiManagement。
+- 規則不需要填入 UID；使用 Firebase Console 管理核准清單即可。
+- 發布後，先用舊公用帳號開原網站，確認舊版仍能登入並看到歷史資料。若失敗，先確認 UID 及 Boolean true，暫不更新前端。
 
-【新功能】
-總覽、手機底部導覽、電腦側邊欄、商品／買家搜尋、資料備份下載、密碼重設。
-活動顯示名稱可在設定調整，僅儲存在目前裝置；不改動 Firebase 資料結構。
-對帳圖片沿用原本紅黃版型，保留分類及金額計算。
+步驟 4：更新 GitHub Pages
+- 將 index.html、styles.css、app.js、manifest.json 四個檔案上傳覆蓋舊網站根目錄。
+- 不要上傳 firebase-rules-approval.json 到 GitHub；它只用在 Firebase 的 Rules。
+- 保留原本的 logo.jpg 及其他資產。
+- 等部署完成，重新整理原網址。
+- 用公用帳號驗證資料正確，再開始三個新帳號的註冊。
 
-【驗證範圍】
-開發時使用本地模擬帳號及假資料測試三帳號共用路徑、登入登出、既有計價方式、新增修改刪除及權限錯誤防護。
-未登入真實 Firebase、未建立帳號或更改權限，也未修改正式站點。瀏覽器渲染尚未完整驗證，發布前請用實際桌面與手機確認。
+步驟 5：三位創辦人註冊與核准
+- 三位成員各自打開網站 → 註冊 → 使用自己的電子郵件與密碼。
+- 登入成功會顯示「等待管理員核准」。複製 UID，私下傳給管理員。
+- 在 Firebase Console → Authentication → Users 確認電子郵件及 UID 是該成員本人。不要核准陌生帳號。
+- 在 Realtime Database → Data → weiiAccess 新增此 UID，值為 Boolean true。
+- 新版網站將自動更新授權狀態，或按「重新確認權限」；登入後確認歷史紀錄、活動、收款功能。
+- 重複三次。核准清單不由前端寫入，未核准者無法自行取得資料權限。
+
+步驟 6：停用原公用帳號
+三個自己的帳號確認可正常使用後，將 weiiAccess 中原公用帳號 UID 的值改成 Boolean false（或移除此 UID）。
+再到 Authentication → Users 停用舊公用帳號，以避免繼續登入。不要刪除其他節點，也不必刪除原帳號。
+如果要收回任何人的存取權限，將該 UID 的核准值改為 false 即可。
+
+【資料處理】
+- 沿用原 Firebase 專案、products 路徑、原紀錄 ID 及計價公式。
+- 沒有 campaignId 的原本採購在新版顯示在「10/4-10/10 日本連線」，不自動改寫歷史資料。
+- 5.0 的 活動資料、收款資料依舊使用 weiiManagement。
+- 新增 weiiAccess 只包含帳號 UID 與核准狀態，不儲存帳號密碼。
+- 真實銀行資料只在受保護的 Firebase 資料庫管理，勿放在 GitHub 檔案中。
+- 完整備份建議由 Firebase Console 匯出根節點，包括核准清單。網站內匯出的是活動、採購及收款內容。
+- 5.1 不會自動匯款或連線銀行。
+
+【驗證】
+模擬 Firebase 測試已確認：三位已核准帳號共用原帳本、未核准註冊帳號不會開始讀取採購／付款資料、核准後可讀取、收回核准後停止讀取並關閉帳本畫面；5.0 活動、銀行資訊、收款計算與歷史資料保留測試也通過。
+尚未登入真實 Firebase、沒有發布規則、沒有建立或停用正式帳號，也沒有修改正式 GitHub Pages。Firebase Rules 實際發布後，請確認公用帳號與新帳號權限；手機、瀏覽器實際畫面亦待驗證。
